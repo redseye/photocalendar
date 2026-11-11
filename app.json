@@ -93,7 +93,9 @@
         {
           "fonts": ["./assets/fonts/NotoSerifTC-Regular.ttf"]
         }
-      ]
+      ],
+      "expo-sharing",
+      "@react-native-community/datetimepicker"
     ]
   }
 }
