@@ -1,4 +1,4 @@
-// The one photo lookup shared by the day page, the month grid and the widgets.
+// The one photo lookup shared by the day page and the widgets.
 import type { ImageRequireSource } from 'react-native';
 import { photos } from './photos.generated';
 

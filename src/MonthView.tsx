@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { toKey, WEEKDAYS } from './dates';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
-import { photoFor } from './photo';
 import { useInsets } from './safeArea';
 import { datesWithNotes } from './storage';
 import { TextButton } from './TextButton';
@@ -61,18 +60,18 @@ export function MonthView({ month, today, onChangeMonth, onSelectDate, onOpenMen
         <View style={styles.menuSpace} />
       </View>
 
-      {/* Google Calendar style: the 5-6 week rows share the remaining height, thin lines between cells. */}
-      <View style={styles.card}>
-        <View style={styles.cardClip}>
-          <View style={styles.row}>
-            {WEEKDAYS.map((w) => (
-              <Text key={w} style={styles.weekday}>
-                {w}
-              </Text>
-            ))}
-          </View>
+      {/* Square day cells, thin lines between them; scrolls if 6 weeks don't fit. */}
+      <ScrollView>
+        <View style={styles.card}>
+          <View style={styles.cardClip}>
+            <View style={styles.row}>
+              {WEEKDAYS.map((w) => (
+                <Text key={w} style={styles.weekday}>
+                  {w}
+                </Text>
+              ))}
+            </View>
 
-          <View style={styles.grid}>
             {weeks.map((week, w) => (
               <View key={w} style={styles.week}>
                 {week.map((key, d) =>
@@ -93,7 +92,7 @@ export function MonthView({ month, today, onChangeMonth, onSelectDate, onOpenMen
             ))}
           </View>
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -107,13 +106,9 @@ interface DayCellProps {
 }
 
 function DayCell({ dateKey, isToday, hasNote, divider, onPress }: DayCellProps) {
-  const photo = photoFor(dateKey);
   return (
     <Pressable style={[styles.cell, styles.dayCell, divider && styles.cellDivider]} onPress={onPress}>
-      {photo != null && (
-        <Image source={photo} style={styles.cellPhoto} resizeMode="cover" resizeMethod="resize" />
-      )}
-      <View style={[styles.dayBadge, photo != null && styles.dayBadgeOnPhoto, isToday && styles.todayBadge]}>
+      <View style={[styles.dayBadge, isToday && styles.todayBadge]}>
         <Text style={[styles.dayNumber, isToday && styles.todayNumber]}>{Number(dateKey.slice(6, 8))}</Text>
       </View>
       {hasNote && <View style={styles.noteMarker} />}
@@ -146,14 +141,12 @@ const styles = StyleSheet.create({
   // The shadow sits on the outer view; the inner one clips the cells to the rounded corners.
   card: {
     ...shadow,
-    flex: 1,
     marginHorizontal: space.md,
     marginBottom: space.md,
     borderRadius: radius.lg,
     backgroundColor: palette.surface,
   },
   cardClip: {
-    flex: 1,
     borderRadius: radius.lg,
     overflow: 'hidden',
     // Shows through the blank cells before the 1st and after the last day.
@@ -170,17 +163,15 @@ const styles = StyleSheet.create({
     fontSize: fontSize.caption,
     color: palette.muted,
   },
-  grid: {
-    flex: 1,
-  },
   week: {
-    flex: 1,
     flexDirection: 'row',
     borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: palette.border,
   },
+  // Each of the 7 columns gets an equal width; aspectRatio makes the height match.
   cell: {
     flex: 1,
+    aspectRatio: 1,
     overflow: 'hidden',
   },
   cellDivider: {
@@ -188,27 +179,17 @@ const styles = StyleSheet.create({
     borderColor: palette.border,
   },
   dayCell: {
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: palette.surface,
   },
-  cellPhoto: {
-    ...StyleSheet.absoluteFill,
-    // RN's Image puts the asset's own size (852x951) in front of the given style;
-    // an explicit size keeps it to the cell.
-    width: '100%',
-    height: '100%',
-  },
   dayBadge: {
-    alignSelf: 'center',
-    marginTop: space.xs,
     minWidth: 24,
     height: 24,
     paddingHorizontal: space.xs,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  dayBadgeOnPhoto: {
-    backgroundColor: 'rgba(251,248,242,0.88)',
   },
   todayBadge: {
     backgroundColor: palette.accent,
