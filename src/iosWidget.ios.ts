@@ -1,15 +1,15 @@
 // iOS home-screen widget (expo-widgets). WidgetKit only shows what the app hands
 // it, so each refresh fills a timeline with the coming days: one entry per local
-// midnight, each with that day's photo, date and note.
+// midnight, each with that day's photo and question.
 import { Asset } from 'expo-asset';
 import { Directory, File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { widgetsDirectory, type WidgetTimelineEntry } from 'expo-widgets';
 import type { ImageRequireSource } from 'react-native';
-import { addDays, formatShort, fromKey, toKey, WEEKDAYS } from './dates';
+import { addDays, fromKey, toKey } from './dates';
 import PhotoWidget, { type PhotoWidgetProps } from './iosWidgetLayout.ios';
 import { photoFor } from './photo';
-import { loadNote } from './storage';
+import { questionFor } from './questions';
 
 // How many days the timeline covers; the app refills it every time it runs.
 const TIMELINE_DAYS = 14;
@@ -19,7 +19,7 @@ const TIMELINE_DAYS = 14;
 const PHOTO_MAX_EDGE = 600;
 const PHOTO_QUALITY = 0.85;
 
-// Whether the timeline shows this date, i.e. whether its note is on the widget.
+// Whether the timeline shows this date.
 export function iosWidgetShowsDate(dateKey: string, effectiveToday: string): boolean {
   return dateKey >= effectiveToday && dateKey < addDays(effectiveToday, TIMELINE_DAYS);
 }
@@ -55,16 +55,12 @@ async function refresh(): Promise<void> {
     const photo = photoFor(dateKey);
     const file = photo == null ? null : await sharePhoto(photo, dir);
     if (file != null) shared.add(file.name);
-    const date = fromKey(dateKey);
     entries.push({
       // The first entry shows right away, each later one from its local midnight on.
       date: i === 0 ? now : fromKey(addDays(today, i)),
       props: {
         imageUri: file?.uri ?? '',
-        shortLabel: formatShort(dateKey),
-        dayLabel: `${date.getMonth() + 1}月${date.getDate()}日`,
-        yearLabel: `${date.getFullYear()} 星期${WEEKDAYS[date.getDay()]}`,
-        note: (await loadNote(dateKey)).trim(),
+        question: questionFor(dateKey) ?? '',
       },
     });
   }

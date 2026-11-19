@@ -10,22 +10,24 @@ import {
   type WidgetTaskHandler,
 } from 'react-native-android-widget';
 import { colors } from './colors';
-import { formatShort, fromKey, realTodayKey, WEEKDAYS } from './dates';
+import { realTodayKey } from './dates';
 import { updateIosWidget } from './iosWidget';
 import { photoFor } from './photo';
-import { loadNote } from './storage';
+import { questionFor } from './questions';
 
 // Must match the widget names in app.json (react-native-android-widget plugin).
+// Photo4x4 is the 4x3 widget: renaming it would remove the ones already placed.
 const WIDGET_NAMES = ['Photo2x2', 'Photo4x4', 'Photo4x2'];
 const WIDE_WIDGET = 'Photo4x2';
-const LARGE_WIDGET = 'Photo4x4';
 
-const PADDING = 8;
-const LABEL_HEIGHT = 20;
+const TEXT_PADDING = 12;
+// The photo is shown whole inside this share of its box; filling the box
+// edge to edge would crop it.
+const PHOTO_SCALE = 0.9;
 
 interface WidgetData {
   dateKey: string;
-  note: string;
+  question: string; // '' when the day has none
 }
 
 interface Size {
@@ -33,9 +35,9 @@ interface Size {
   height: number;
 }
 
-async function loadWidgetData(): Promise<WidgetData> {
+function loadWidgetData(): WidgetData {
   const dateKey = realTodayKey();
-  return { dateKey, note: await loadNote(dateKey) };
+  return { dateKey, question: questionFor(dateKey) ?? '' };
 }
 
 // Largest size that keeps the photo's own aspect ratio and fits in the box.
@@ -52,49 +54,58 @@ function fitPhoto(photo: ImageRequireSource, box: Size): Size {
   };
 }
 
+// Takes up the whole box and centres the photo in it, at most PHOTO_SCALE of
+// the box on either side.
 function Photo({ dateKey, box }: { dateKey: string; box: Size }) {
   const photo = photoFor(dateKey);
-  if (photo == null) {
-    return (
-      <FlexWidget
-        style={{
-          width: box.width,
-          height: box.height,
-          backgroundColor: colors.placeholder,
-          borderRadius: 8,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <TextWidget text="這天沒有圖片" style={{ fontSize: 12, color: colors.muted }} />
-      </FlexWidget>
-    );
-  }
-  const size = fitPhoto(photo, box);
+  const inner = {
+    width: Math.max(1, Math.floor(box.width * PHOTO_SCALE)),
+    height: Math.max(1, Math.floor(box.height * PHOTO_SCALE)),
+  };
+  const size = photo == null ? inner : fitPhoto(photo, inner);
   return (
-    <ImageWidget
-      image={photo}
-      imageWidth={size.width}
-      imageHeight={size.height}
-      radius={8}
-      style={{ width: size.width, height: size.height }}
-    />
+    <FlexWidget
+      style={{
+        width: box.width,
+        height: box.height,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {photo == null ? (
+        <FlexWidget
+          style={{
+            width: size.width,
+            height: size.height,
+            backgroundColor: colors.placeholder,
+            borderRadius: 8,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <TextWidget text="這天沒有圖片" style={{ fontSize: 12, color: colors.muted }} />
+        </FlexWidget>
+      ) : (
+        <ImageWidget
+          image={photo}
+          imageWidth={size.width}
+          imageHeight={size.height}
+          radius={8}
+          style={{ width: size.width, height: size.height }}
+        />
+      )}
+    </FlexWidget>
   );
 }
 
-// 2x2: photo with a small date label underneath.
+// 2x2 and 4x3 (resizable): only the photo.
 function SquareWidget({ data, width, height }: { data: WidgetData } & Size) {
-  const box = {
-    width: width - PADDING * 2,
-    height: height - PADDING * 2 - LABEL_HEIGHT,
-  };
   return (
     <FlexWidget
       clickAction="OPEN_APP"
       style={{
         width: 'match_parent',
         height: 'match_parent',
-        padding: PADDING,
         backgroundColor: colors.surface,
         borderRadius: 16,
         flexDirection: 'column',
@@ -102,33 +113,22 @@ function SquareWidget({ data, width, height }: { data: WidgetData } & Size) {
         justifyContent: 'center',
       }}
     >
-      <Photo dateKey={data.dateKey} box={box} />
-      <TextWidget
-        text={formatShort(data.dateKey)}
-        allowFontScaling={false}
-        style={{ fontSize: 12, color: colors.text, marginTop: 4 }}
-      />
+      <Photo dateKey={data.dateKey} box={{ width, height }} />
     </FlexWidget>
   );
 }
 
-// 4x2: photo on the left, date and note excerpt on the right.
+// 4x2: photo on the left, the day's question on the right.
 function WideWidget({ data, width, height }: { data: WidgetData } & Size) {
-  const innerHeight = height - PADDING * 2;
-  const box = {
-    width: Math.min(innerHeight, Math.floor((width - PADDING * 2) * 0.45)),
-    height: innerHeight,
-  };
-  const date = fromKey(data.dateKey);
-  // Header (date + weekday) takes about 50dp; each note line about 18dp.
-  const noteLines = Math.max(1, Math.floor((innerHeight - 50) / 18));
+  const box = { width: Math.min(height, Math.floor(width * 0.5)), height };
+  // A 13dp line of Chinese takes about 19dp; counting 20 keeps the last line whole.
+  const questionLines = Math.max(1, Math.floor((height - TEXT_PADDING * 2) / 20));
   return (
     <FlexWidget
       clickAction="OPEN_APP"
       style={{
         width: 'match_parent',
         height: 'match_parent',
-        padding: PADDING,
         backgroundColor: colors.surface,
         borderRadius: 16,
         flexDirection: 'row',
@@ -140,79 +140,17 @@ function WideWidget({ data, width, height }: { data: WidgetData } & Size) {
         style={{
           flex: 1,
           height: 'match_parent',
-          marginLeft: 12,
+          padding: TEXT_PADDING,
           flexDirection: 'column',
           justifyContent: 'center',
         }}
       >
         <TextWidget
-          text={`${date.getMonth() + 1}月${date.getDate()}日`}
-          allowFontScaling={false}
-          style={{ fontSize: 20, fontWeight: 'bold', color: colors.text }}
-        />
-        <TextWidget
-          text={`${date.getFullYear()} 星期${WEEKDAYS[date.getDay()]}`}
-          allowFontScaling={false}
-          style={{ fontSize: 12, color: colors.muted }}
-        />
-        <TextWidget
-          text={data.note.trim() === '' ? '（還沒有筆記）' : data.note.trim()}
-          maxLines={noteLines}
+          text={data.question === '' ? '這天沒有提問' : data.question}
+          maxLines={questionLines}
           truncate="END"
           allowFontScaling={false}
-          style={{ fontSize: 13, color: data.note.trim() === '' ? colors.muted : colors.text, marginTop: 6 }}
-        />
-      </FlexWidget>
-    </FlexWidget>
-  );
-}
-
-// 4x4 (resizable): photo on top, date and note excerpt underneath.
-function LargeWidget({ data, width, height }: { data: WidgetData } & Size) {
-  const innerWidth = width - PADDING * 2;
-  const innerHeight = height - PADDING * 2;
-  // The note area grows with the widget when the user resizes it.
-  const noteArea = Math.max(64, Math.floor(innerHeight * 0.28));
-  const box = { width: innerWidth, height: innerHeight - noteArea };
-  const photo = photoFor(data.dateKey);
-  // Line the text up with the photo's edges rather than the widget's.
-  const textWidth = photo == null ? box.width : fitPhoto(photo, box).width;
-  // Date line takes about 24dp; each note line about 18dp.
-  const noteLines = Math.max(1, Math.floor((noteArea - 30) / 18));
-  return (
-    <FlexWidget
-      clickAction="OPEN_APP"
-      style={{
-        width: 'match_parent',
-        height: 'match_parent',
-        padding: PADDING,
-        backgroundColor: colors.surface,
-        borderRadius: 16,
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Photo dateKey={data.dateKey} box={box} />
-      <FlexWidget
-        style={{
-          width: textWidth,
-          height: noteArea,
-          paddingTop: 6,
-          flexDirection: 'column',
-        }}
-      >
-        <TextWidget
-          text={formatShort(data.dateKey)}
-          allowFontScaling={false}
-          style={{ fontSize: 14, fontWeight: 'bold', color: colors.text }}
-        />
-        <TextWidget
-          text={data.note.trim() === '' ? '（還沒有筆記）' : data.note.trim()}
-          maxLines={noteLines}
-          truncate="END"
-          allowFontScaling={false}
-          style={{ fontSize: 13, color: data.note.trim() === '' ? colors.muted : colors.text, marginTop: 4 }}
+          style={{ fontSize: 13, color: data.question === '' ? colors.muted : colors.text }}
         />
       </FlexWidget>
     </FlexWidget>
@@ -220,12 +158,7 @@ function LargeWidget({ data, width, height }: { data: WidgetData } & Size) {
 }
 
 function renderPhotoWidget(info: WidgetInfo, data: WidgetData) {
-  const Layout =
-    info.widgetName === WIDE_WIDGET
-      ? WideWidget
-      : info.widgetName === LARGE_WIDGET
-        ? LargeWidget
-        : SquareWidget;
+  const Layout = info.widgetName === WIDE_WIDGET ? WideWidget : SquareWidget;
   return <Layout data={data} width={info.width} height={info.height} />;
 }
 
@@ -238,7 +171,7 @@ export const widgetTaskHandler: WidgetTaskHandler = async ({
     case 'WIDGET_ADDED':
     case 'WIDGET_UPDATE': // includes the periodic updatePeriodMillis update
     case 'WIDGET_RESIZED':
-      renderWidget(renderPhotoWidget(widgetInfo, await loadWidgetData()));
+      renderWidget(renderPhotoWidget(widgetInfo, loadWidgetData()));
       break;
     default:
       // WIDGET_DELETED needs no work; taps use OPEN_APP, handled natively.
@@ -249,7 +182,7 @@ export const widgetTaskHandler: WidgetTaskHandler = async ({
 // Redraws every placed widget. Called from the app on note save
 // and app foreground.
 export async function updateAllWidgets(): Promise<void> {
-  const data = await loadWidgetData();
+  const data = loadWidgetData();
   await Promise.all(
     WIDGET_NAMES.map((widgetName) =>
       requestWidgetUpdate({

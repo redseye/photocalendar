@@ -40,19 +40,19 @@
             },
             {
               "name": "Photo4x4",
-              "label": "相片月曆 4x4",
-              "description": "顯示今天的相片與筆記",
+              "label": "相片月曆 4x3",
+              "description": "顯示今天的相片",
               "minWidth": "276dp",
-              "minHeight": "249dp",
+              "minHeight": "183dp",
               "targetCellWidth": 4,
-              "targetCellHeight": 4,
+              "targetCellHeight": 3,
               "resizeMode": "horizontal|vertical",
               "updatePeriodMillis": 1800000
             },
             {
               "name": "Photo4x2",
               "label": "相片月曆 4x2",
-              "description": "顯示今天的相片與筆記",
+              "description": "顯示今天的相片與提問",
               "minWidth": "276dp",
               "minHeight": "117dp",
               "targetCellWidth": 4,
@@ -77,7 +77,7 @@
             {
               "name": "PhotoWidget",
               "displayName": "相片月曆",
-              "description": "顯示今天的相片與筆記",
+              "description": "顯示今天的相片與提問",
               "ios": {
                 "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge"],
                 "contentMarginsDisabled": true,
