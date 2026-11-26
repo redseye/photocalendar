@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { toKey, WEEKDAYS } from './dates';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
+import { MONTH_INTROS } from './monthIntros';
 import { useInsets } from './safeArea';
 import { datesWithNotes } from './storage';
 import { TextButton } from './TextButton';
@@ -46,6 +47,7 @@ export function MonthView({ month, today, onChangeMonth, onSelectDate, onOpenMen
   const cells: (string | null)[] = [...Array(leadingBlanks).fill(null), ...dateKeys];
   while (cells.length % 7 !== 0) cells.push(null);
   const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
+  const intro = MONTH_INTROS[dateKeys[0].slice(0, 6)];
   const insets = useInsets();
 
   return (
@@ -60,8 +62,10 @@ export function MonthView({ month, today, onChangeMonth, onSelectDate, onOpenMen
         <View style={styles.menuSpace} />
       </View>
 
-      {/* Square day cells, thin lines between them; scrolls if 6 weeks don't fit. */}
-      <ScrollView>
+      {/* Square day cells, thin lines between them, then the month's intro if it
+          has one; scrolls if they don't fit. Keyed by month so a new month opens
+          at the top instead of keeping the last month's scroll position. */}
+      <ScrollView key={`${year}-${m}`}>
         <View style={styles.card}>
           <View style={styles.cardClip}>
             <View style={styles.row}>
@@ -92,6 +96,14 @@ export function MonthView({ month, today, onChangeMonth, onSelectDate, onOpenMen
             ))}
           </View>
         </View>
+
+        {intro && (
+          <View style={styles.intro}>
+            <Text style={styles.introTheme}>{intro.theme}</Text>
+            <Text style={styles.introTitle}>{intro.title}</Text>
+            <Text style={styles.introBody}>{intro.body}</Text>
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -212,5 +224,29 @@ const styles = StyleSheet.create({
     backgroundColor: palette.warm,
     borderWidth: 1.5,
     borderColor: palette.surface,
+  },
+  intro: {
+    ...shadow,
+    gap: space.sm,
+    marginHorizontal: space.md,
+    marginBottom: space.md,
+    padding: space.lg,
+    borderRadius: radius.lg,
+    backgroundColor: palette.surface,
+  },
+  introTheme: {
+    fontSize: fontSize.caption,
+    color: palette.accent,
+  },
+  introTitle: {
+    fontFamily: serif,
+    fontSize: fontSize.heading,
+    lineHeight: 28,
+    color: palette.heading,
+  },
+  introBody: {
+    fontSize: fontSize.label,
+    lineHeight: 22,
+    color: palette.text,
   },
 });

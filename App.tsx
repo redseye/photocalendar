@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AppState, BackHandler, Keyboard, StyleSheet, View } from 'react-native';
+import { AboutView } from './src/AboutView';
 import { DayView } from './src/DayView';
 import { fromKey, realTodayKey } from './src/dates';
 import { ExportView } from './src/ExportView';
@@ -31,9 +32,9 @@ export default function App() {
   const [month, setMonth] = useState<Month>(() => monthOf(today));
   const [year, setYear] = useState(() => monthOf(today).year);
   const [menuOpen, setMenuOpen] = useState(false);
-  // The pages the year overview, resources and export pages were opened from,
-  // plus the year overview when a month is picked there, latest last, for the
-  // back key.
+  // The pages the year overview, resources, about and export pages were opened
+  // from, plus the year overview when a month is picked there, latest last, for
+  // the back key.
   const [history, setHistory] = useState<Page[]>([]);
 
   useEffect(() => {
@@ -55,10 +56,10 @@ export default function App() {
     setView('month');
   };
 
-  // Year overview, resources and export remember where they were opened from;
-  // going to the day or month page starts over.
+  // Year overview, resources, about and export remember where they were opened
+  // from; going to the day or month page starts over.
   const show = (next: Page) => {
-    if (next === 'year' || next === 'resources' || next === 'export') {
+    if (next === 'year' || next === 'resources' || next === 'about' || next === 'export') {
       const i = history.indexOf(next);
       setHistory(i >= 0 ? history.slice(0, i) : [...history, view]);
     } else {
@@ -102,7 +103,13 @@ export default function App() {
         openMonth();
         return true;
       }
-      if (view === 'year' || view === 'resources' || view === 'export' || history.length > 0) {
+      if (
+        view === 'year' ||
+        view === 'resources' ||
+        view === 'about' ||
+        view === 'export' ||
+        history.length > 0
+      ) {
         goBack();
         return true;
       }
@@ -158,6 +165,9 @@ export default function App() {
       break;
     case 'resources':
       page = <ResourcesView onOpenMenu={openMenu} />;
+      break;
+    case 'about':
+      page = <AboutView onOpenMenu={openMenu} />;
       break;
     case 'export':
       page = <ExportView today={today} onOpenMenu={openMenu} />;
