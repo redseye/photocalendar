@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "PhotoCalendar",
+    "name": "Ａ次元日曆",
     "slug": "photocalendar",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,10 +13,8 @@
     "android": {
       "package": "com.photocalendar.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#7D6BC1",
+        "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
     },
