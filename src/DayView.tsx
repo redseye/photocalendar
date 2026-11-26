@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   },
   photo: {
     width: '100%',
-    // RN's Image puts the asset's own size (852x951) in front of the given style;
+    // RN's Image puts the asset's own size (e.g. 852x951, 1080x1080) in front of the given style;
     // 'auto' overrides that height, so the width and aspectRatio decide the size.
     height: 'auto',
     borderRadius: radius.md,
