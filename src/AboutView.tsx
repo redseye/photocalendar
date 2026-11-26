@@ -1,5 +1,6 @@
-// About us: the client's text from assets/info.txt, word for word, with the
-// site address opened in the system browser like the related resources.
+// About us: the client's text from assets/info.txt, word for word, plus the
+// alliance's name above the site address as in 電子日曆相關文字內容.docx. The
+// address opens in the system browser like the A 次元傳送門 links.
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
 import { useInsets } from './safeArea';
@@ -28,14 +29,17 @@ export function AboutView({ onOpenMenu }: { onOpenMenu: () => void }) {
           <Text style={styles.body}>
             {'沒有問題要解決，只有能力要建構。\n荷光性諮商性健康聯盟致力於推動全人性健康，以能力建構取向（S.E.X.A.I. System™）為核心。我們從身體、性與親密關係出發，陪伴人們理解自己的感受與需要，發展不同生命階段所需的能力。'}
           </Text>
-          <Pressable
-            onPress={openSite}
-            hitSlop={8}
-            accessibilityRole="link"
-            style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-          >
-            <Text style={styles.linkText}>www.beonesexhealth.com</Text>
-          </Pressable>
+          <View>
+            <Text style={styles.body}>荷光性諮商性健康聯盟</Text>
+            <Pressable
+              onPress={openSite}
+              hitSlop={8}
+              accessibilityRole="link"
+              style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+            >
+              <Text style={styles.linkText}>www.beonesexhealth.com</Text>
+            </Pressable>
+          </View>
         </View>
 
         <View style={styles.card}>

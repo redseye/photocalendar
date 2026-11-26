@@ -9,7 +9,7 @@ const ITEMS: { page: Page; label: string }[] = [
   { page: 'day', label: '今日' },
   { page: 'month', label: '月曆' },
   { page: 'year', label: '年度總覽' },
-  { page: 'resources', label: '相關資源' },
+  { page: 'resources', label: 'A 次元傳送門' },
   { page: 'about', label: '關於我們' },
   { page: 'export', label: '匯出筆記' },
 ];

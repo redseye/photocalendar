@@ -1,6 +1,6 @@
-// Related resources (WBS 8): one card per link in resources.ts, opened in the
-// system browser.
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+// A 次元傳送門, the related resources (WBS 8): one card per link in resources.ts,
+// opened in the system browser.
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
 import { RESOURCES, type Resource } from './resources';
 import { useInsets } from './safeArea';
@@ -22,12 +22,13 @@ export function ResourcesView({ onOpenMenu }: { onOpenMenu: () => void }) {
     <View style={styles.screen}>
       <View style={styles.header}>
         <MenuButton onPress={onOpenMenu} />
-        <Text style={styles.title}>相關資源</Text>
+        <Text style={styles.title}>A 次元傳送門</Text>
         {/* Balances the menu button, so the title stays centred. */}
         <View style={styles.menuSpace} />
       </View>
 
       <ScrollView contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}>
+        <Text style={styles.tagline}>今天的好奇，還可以繼續玩！</Text>
         {RESOURCES.map((resource) => (
           <Pressable
             key={resource.title}
@@ -35,12 +36,16 @@ export function ResourcesView({ onOpenMenu }: { onOpenMenu: () => void }) {
             accessibilityRole="link"
             style={({ pressed }) => [styles.card, pressed && styles.pressed]}
           >
-            <View style={[styles.icon, { backgroundColor: resource.color }]}>
-              <Text style={styles.iconText}>{resource.icon}</Text>
-            </View>
+            <Image source={resource.image} style={styles.icon} />
             <View style={styles.flex}>
               <Text style={styles.cardTitle}>{resource.title}</Text>
               <Text style={styles.description}>{resource.description}</Text>
+              {resource.note != null && (
+                // Selectable, so the password can be copied with a long press.
+                <Text selectable style={styles.note}>
+                  {resource.note}
+                </Text>
+              )}
             </View>
             <Text style={styles.chevron}>›</Text>
           </Pressable>
@@ -92,15 +97,14 @@ const styles = StyleSheet.create({
   pressed: {
     backgroundColor: palette.sunken,
   },
-  icon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
+  tagline: {
+    textAlign: 'center',
+    fontSize: fontSize.body,
+    color: palette.muted,
   },
-  iconText: {
-    fontSize: 22,
+  icon: {
+    width: 56,
+    height: 56,
   },
   cardTitle: {
     fontFamily: serif,
@@ -111,6 +115,11 @@ const styles = StyleSheet.create({
     marginTop: space.xs,
     fontSize: fontSize.caption,
     color: palette.muted,
+  },
+  note: {
+    marginTop: space.xs,
+    fontSize: fontSize.caption,
+    color: palette.text,
   },
   chevron: {
     fontSize: fontSize.title,
