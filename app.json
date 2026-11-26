@@ -11,7 +11,7 @@
       "bundleIdentifier": "com.photocalendar.app"
     },
     "android": {
-      "package": "com.photocalendar.app",
+      "package": "com.beonesexhealth.adimensioncalendar",
       "adaptiveIcon": {
         "backgroundColor": "#7D6BC1",
         "foregroundImage": "./assets/android-icon-foreground.png"
@@ -28,7 +28,7 @@
           "widgets": [
             {
               "name": "Photo2x2",
-              "label": "相片月曆 2x2",
+              "label": "Ａ次元日曆 2x2",
               "description": "顯示今天的相片",
               "minWidth": "130dp",
               "minHeight": "117dp",
@@ -38,7 +38,7 @@
             },
             {
               "name": "Photo4x4",
-              "label": "相片月曆 4x3",
+              "label": "Ａ次元日曆 4x3",
               "description": "顯示今天的相片",
               "minWidth": "276dp",
               "minHeight": "183dp",
@@ -49,7 +49,7 @@
             },
             {
               "name": "Photo4x2",
-              "label": "相片月曆 4x2",
+              "label": "Ａ次元日曆 4x2",
               "description": "顯示今天的相片與提問",
               "minWidth": "276dp",
               "minHeight": "117dp",
@@ -74,7 +74,7 @@
           "widgets": [
             {
               "name": "PhotoWidget",
-              "displayName": "相片月曆",
+              "displayName": "Ａ次元日曆",
               "description": "顯示今天的相片與提問",
               "ios": {
                 "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge"],
