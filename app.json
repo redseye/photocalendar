@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.photocalendar.app"
+      "bundleIdentifier": "com.beonesexhealth.adimensioncalendar"
     },
     "android": {
       "package": "com.beonesexhealth.adimensioncalendar",
