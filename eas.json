@@ -9,5 +9,12 @@
     "production": {
       "autoIncrement": true
     }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleTeamId": "2766BM8QJR"
+      }
+    }
   }
 }

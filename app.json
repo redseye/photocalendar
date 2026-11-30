@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Ａ次元日曆",
+    "name": "ADimensionCalendar",
     "slug": "photocalendar",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,14 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.beonesexhealth.adimensioncalendar"
+      "bundleIdentifier": "com.beonesexhealth.adimensioncalendar",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDisplayName": "Ａ次元日曆",
+        "CFBundleName": "Ａ次元日曆"
+      }
     },
     "android": {
       "package": "com.beonesexhealth.adimensioncalendar",
@@ -77,7 +84,11 @@
               "displayName": "Ａ次元日曆",
               "description": "顯示今天的相片與提問",
               "ios": {
-                "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge"],
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ],
                 "contentMarginsDisabled": true,
                 "initialLayout": "./src/iosWidgetLayout.ios.tsx"
               }
@@ -89,11 +100,37 @@
       [
         "expo-font",
         {
-          "fonts": ["./assets/fonts/NotoSerifTC-Regular.ttf"]
+          "fonts": [
+            "./assets/fonts/NotoSerifTC-Regular.ttf"
+          ]
         }
       ],
       "expo-sharing",
-      "@react-native-community/datetimepicker"
-    ]
+      "@react-native-community/datetimepicker",
+      ["./plugins/withAndroidAppName", { "name": "Ａ次元日曆" }]
+    ],
+    "extra": {
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "ExpoWidgetsTarget",
+                  "bundleIdentifier": "com.beonesexhealth.adimensioncalendar.ExpoWidgetsTarget",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.beonesexhealth.adimensioncalendar"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "f0a4e0d4-3b43-40ed-85ad-af84e01dcd7a"
+      }
+    },
+    "owner": "georgelin0825"
   }
 }

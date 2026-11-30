@@ -1,0 +1,44 @@
+# What EAS Build leaves out of the project upload. This file replaces .gitignore
+# for EAS (https://docs.expo.dev/build-reference/easignore/), so the first part
+# repeats .gitignore and must be kept in step with it. Without /android the
+# upload would be over 2 GB.
+
+# --- same as .gitignore ---
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+*.pem
+.env*.local
+*.tsbuildinfo
+/ios
+/android
+
+# --- not needed to build the app ---
+# Project documents, chat logs and local tool settings.
+/docs/
+/.claude/
+/Ineschiang.txt
+# The client's source material. The app uses the processed copies in dayphoto/
+# and assets/ (icons, fonts, resources), not these originals.
+/assets/drive-download-*/
+/assets/2027/
+/assets/12month/
+/assets/A次元傳送門(資源連結)/
+/assets/12個月簡介.pdf
+/assets/黃紫雙色大腦日曆.png
+/assets/info.txt
+/assets/quotes.csv
