@@ -101,7 +101,7 @@ export function DayView({ dateKey, today, onChangeDate, onOpenMonth, onOpenMenu 
           <View style={styles.card}>
             <View style={styles.cardTitleRow}>
               <View style={styles.cardMark} />
-              <Text style={styles.cardTitle}>每日提問</Text>
+              <Text style={styles.cardTitle}>玩。好奇～</Text>
             </View>
             {question != null ? (
               <>
