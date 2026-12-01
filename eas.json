@@ -13,7 +13,11 @@
   "submit": {
     "production": {
       "ios": {
-        "appleTeamId": "2766BM8QJR"
+        "appleTeamId": "2766BM8QJR",
+        "ascAppId": "6840819065",
+        "ascApiKeyPath": "$EXPO_ASC_API_KEY_PATH",
+        "ascApiKeyId": "$EXPO_ASC_KEY_ID",
+        "ascApiKeyIssuerId": "$EXPO_ASC_ISSUER_ID"
       }
     }
   }
