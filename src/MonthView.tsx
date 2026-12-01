@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { FIRST_DAY, toKey, WEEKDAYS } from './dates';
+import { FIRST_DAY, LAST_DAY, toKey, WEEKDAYS } from './dates';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
 import { MONTH_INTROS } from './monthIntros';
 import { useInsets } from './safeArea';
@@ -62,7 +62,12 @@ export function MonthView({ month, today, onChangeMonth, onSelectDate, onOpenMen
           disabled={dateKeys[0].slice(0, 6) <= FIRST_DAY.slice(0, 6)}
         />
         <Text style={styles.title}>{`${year}年${m + 1}月`}</Text>
-        <TextButton label="›" onPress={() => onChangeMonth(shiftMonth(month, 1))} />
+        {/* Stops at the month of the calendar's last day. */}
+        <TextButton
+          label="›"
+          onPress={() => onChangeMonth(shiftMonth(month, 1))}
+          disabled={dateKeys[0].slice(0, 6) >= LAST_DAY.slice(0, 6)}
+        />
         {/* Balances the menu button, so the title stays centred. */}
         <View style={styles.menuSpace} />
       </View>

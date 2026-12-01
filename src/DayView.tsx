@@ -1,6 +1,6 @@
 import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { AutosaveHeader, useAutosave, type AutosaveStore } from './autosave';
-import { addDays, effectiveTodayKey, FIRST_DAY, fromKey, WEEKDAYS } from './dates';
+import { addDays, effectiveTodayKey, FIRST_DAY, fromKey, LAST_DAY, WEEKDAYS } from './dates';
 import { iosWidgetShowsDate, updateIosWidget } from './iosWidget';
 import { MenuButton } from './Menu';
 import { photoFor } from './photo';
@@ -76,7 +76,12 @@ export function DayView({ dateKey, today, onChangeDate, onOpenMonth, onOpenMenu 
             </View>
           )}
         </View>
-        <TextButton label="›" onPress={() => onChangeDate(addDays(dateKey, 1))} />
+        {/* Nothing after the calendar's last day. */}
+        <TextButton
+          label="›"
+          onPress={() => onChangeDate(addDays(dateKey, 1))}
+          disabled={dateKey >= LAST_DAY}
+        />
       </View>
 
       {/* Edge-to-edge: the keyboard is measured from the screen top, this view starts below the status bar (or notch). */}

@@ -4,7 +4,7 @@
 //
 // The entries are the client's 2027 questions, taken from the 提問 column of
 // docs/2027_Canva日曆資料表 (1).xlsx (one sheet per month); the calendar
-// starts on 2027-01-01 (FIRST_DAY in dates.ts), so there is nothing earlier.
+// covers only 2027 (FIRST_DAY to LAST_DAY in dates.ts), so there is nothing else.
 // After changing any text here run `npm run gen-font` (see theme.ts).
 
 export const questions: Record<string, string> = {

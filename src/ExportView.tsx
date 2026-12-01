@@ -6,7 +6,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { FIRST_DAY, fromKey, toKey, WEEKDAYS } from './dates';
+import { FIRST_DAY, fromKey, LAST_DAY, toKey, WEEKDAYS } from './dates';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
 import { notesInRange } from './storage';
 import { TextButton } from './TextButton';
@@ -130,7 +130,7 @@ export function ExportView({ today, onOpenMenu }: Props) {
 
       <View style={styles.card}>
         {/* Each picker stops at the other date, so the start never passes the end;
-            the start also stops at the calendar's first day. */}
+            the start also stops at the calendar's first day, the end at its last. */}
         <DateField
           label="開始日期"
           dateKey={start}
@@ -138,7 +138,13 @@ export function ExportView({ today, onOpenMenu }: Props) {
           maximumDate={fromKey(end)}
           onChange={setStart}
         />
-        <DateField label="結束日期" dateKey={end} minimumDate={fromKey(start)} onChange={setEnd} />
+        <DateField
+          label="結束日期"
+          dateKey={end}
+          minimumDate={fromKey(start)}
+          maximumDate={fromKey(LAST_DAY)}
+          onChange={setEnd}
+        />
         <Text style={styles.hint}>
           把這段期間每天的筆記存成 CSV 檔分享出去，可用 Excel 或 Google 試算表開啟。
         </Text>

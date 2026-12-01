@@ -19,20 +19,27 @@ export function fromKey(key: string): Date {
   );
 }
 
-// The calendar's first day: the client's product starts on 2027-01-01, so
-// nothing before it is shown or reachable.
+// The calendar's first and last days: the client's product is the 2027
+// calendar only, so nothing outside them is shown or reachable.
 export const FIRST_DAY = '20270101';
+export const LAST_DAY = '20271231';
 
 export function realTodayKey(): string {
   return toKey(new Date());
 }
 
-// The date the app treats as today: the real one, but never before FIRST_DAY,
-// so before 2027 the app (and its widgets) behaves as if it were 2027-01-01.
-// Keys are 'YYYYMMDD', so string comparison is date order.
+// The nearest calendar day: the date itself, or FIRST_DAY / LAST_DAY for one
+// before / after the calendar. Keys are 'YYYYMMDD', so string comparison is date order.
+export function clampToCalendar(key: string): string {
+  if (key < FIRST_DAY) return FIRST_DAY;
+  return key > LAST_DAY ? LAST_DAY : key;
+}
+
+// The date the app treats as today: the real one, kept inside the calendar, so
+// before 2027 the app (and its widgets) behaves as if it were 2027-01-01 and
+// after 2027 as if it were 2027-12-31.
 export function effectiveTodayKey(): string {
-  const real = realTodayKey();
-  return real < FIRST_DAY ? FIRST_DAY : real;
+  return clampToCalendar(realTodayKey());
 }
 
 export function addDays(key: string, days: number): string {
