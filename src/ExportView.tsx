@@ -6,7 +6,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { fromKey, toKey, WEEKDAYS } from './dates';
+import { FIRST_DAY, fromKey, toKey, WEEKDAYS } from './dates';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
 import { notesInRange } from './storage';
 import { TextButton } from './TextButton';
@@ -129,10 +129,12 @@ export function ExportView({ today, onOpenMenu }: Props) {
       </View>
 
       <View style={styles.card}>
-        {/* Each picker stops at the other date, so the start never passes the end. */}
+        {/* Each picker stops at the other date, so the start never passes the end;
+            the start also stops at the calendar's first day. */}
         <DateField
           label="開始日期"
           dateKey={start}
+          minimumDate={fromKey(FIRST_DAY)}
           maximumDate={fromKey(end)}
           onChange={setStart}
         />

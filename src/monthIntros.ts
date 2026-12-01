@@ -1,6 +1,6 @@
 // The intro under each month's grid: the client's copy for 2027 from
 // assets/12個月簡介.pdf, keyed 'YYYYMM' in local time like the rest of the app
-// (dates.ts). A month without an entry, such as one in 2026, shows none.
+// (dates.ts). A month without an entry, such as one in 2028, shows none.
 //   theme: the month's name    title: its headline    body: the invitation
 // After changing any text here run `npm run gen-font` (see theme.ts).
 

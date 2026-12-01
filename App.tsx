@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AppState, BackHandler, Keyboard, StyleSheet, View } from 'react-native';
 import { AboutView } from './src/AboutView';
 import { DayView } from './src/DayView';
-import { fromKey, realTodayKey } from './src/dates';
+import { effectiveTodayKey, fromKey } from './src/dates';
 import { ExportView } from './src/ExportView';
 import { MenuPanel, type Page } from './src/Menu';
 import { MonthView, type Month } from './src/MonthView';
@@ -26,7 +26,7 @@ function Screen({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  const [today, setToday] = useState(realTodayKey);
+  const [today, setToday] = useState(effectiveTodayKey);
   const [view, setView] = useState<Page>('day');
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState<Month>(() => monthOf(today));
@@ -44,7 +44,7 @@ export default function App() {
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        setToday(realTodayKey());
+        setToday(effectiveTodayKey());
         void updateAllWidgets();
       }
     });

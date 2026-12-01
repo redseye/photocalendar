@@ -10,7 +10,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { fromKey } from './dates';
+import { FIRST_DAY, fromKey } from './dates';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
 import { MONTH_IMAGES } from './monthImages';
 import type { Month } from './MonthView';
@@ -41,7 +41,12 @@ export function YearView({ year, today, onChangeYear, onSelectMonth, onOpenMenu 
     <View style={styles.screen}>
       <View style={styles.header}>
         <MenuButton onPress={onOpenMenu} />
-        <TextButton label="‹" onPress={() => onChangeYear(year - 1)} />
+        {/* Stops at the year of the calendar's first day. */}
+        <TextButton
+          label="‹"
+          onPress={() => onChangeYear(year - 1)}
+          disabled={year <= fromKey(FIRST_DAY).getFullYear()}
+        />
         <View style={styles.titleBox}>
           <Text style={styles.title}>{year}</Text>
           <Text style={styles.subtitle}>年度總覽</Text>

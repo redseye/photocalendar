@@ -10,7 +10,7 @@ import {
   type WidgetTaskHandler,
 } from 'react-native-android-widget';
 import { colors } from './colors';
-import { realTodayKey } from './dates';
+import { effectiveTodayKey } from './dates';
 import { updateIosWidget } from './iosWidget';
 import { photoFor } from './photo';
 import { questionFor } from './questions';
@@ -36,7 +36,7 @@ interface Size {
 }
 
 function loadWidgetData(): WidgetData {
-  const dateKey = realTodayKey();
+  const dateKey = effectiveTodayKey();
   return { dateKey, question: questionFor(dateKey) ?? '' };
 }
 

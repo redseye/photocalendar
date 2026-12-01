@@ -19,8 +19,20 @@ export function fromKey(key: string): Date {
   );
 }
 
+// The calendar's first day: the client's product starts on 2027-01-01, so
+// nothing before it is shown or reachable.
+export const FIRST_DAY = '20270101';
+
 export function realTodayKey(): string {
   return toKey(new Date());
+}
+
+// The date the app treats as today: the real one, but never before FIRST_DAY,
+// so before 2027 the app (and its widgets) behaves as if it were 2027-01-01.
+// Keys are 'YYYYMMDD', so string comparison is date order.
+export function effectiveTodayKey(): string {
+  const real = realTodayKey();
+  return real < FIRST_DAY ? FIRST_DAY : real;
 }
 
 export function addDays(key: string, days: number): string {

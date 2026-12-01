@@ -1,6 +1,6 @@
 import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { AutosaveHeader, useAutosave, type AutosaveStore } from './autosave';
-import { addDays, fromKey, realTodayKey, WEEKDAYS } from './dates';
+import { addDays, effectiveTodayKey, FIRST_DAY, fromKey, WEEKDAYS } from './dates';
 import { iosWidgetShowsDate, updateIosWidget } from './iosWidget';
 import { MenuButton } from './Menu';
 import { photoFor } from './photo';
@@ -16,7 +16,7 @@ const NOTE: AutosaveStore = {
   save: saveNote,
   failMessage: '筆記儲存失敗',
   afterSave: (dateKey) => {
-    const today = realTodayKey();
+    const today = effectiveTodayKey();
     // Widgets only show today's note, so other days don't need a redraw;
     // only the iOS widget timeline also holds the coming days.
     if (dateKey === today) void updateAllWidgets();
@@ -59,7 +59,12 @@ export function DayView({ dateKey, today, onChangeDate, onOpenMonth, onOpenMenu 
         <TextButton small label="回到今天" onPress={() => onChangeDate(today)} disabled={isToday} />
       </View>
       <View style={styles.dateCard}>
-        <TextButton label="‹" onPress={() => onChangeDate(addDays(dateKey, -1))} />
+        {/* Nothing before the calendar's first day. */}
+        <TextButton
+          label="‹"
+          onPress={() => onChangeDate(addDays(dateKey, -1))}
+          disabled={dateKey <= FIRST_DAY}
+        />
         <View style={styles.titleBox}>
           <Text style={styles.year}>{date.getFullYear()}</Text>
           <Text style={styles.title}>

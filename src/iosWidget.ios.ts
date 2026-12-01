@@ -1,12 +1,13 @@
 // iOS home-screen widget (expo-widgets). WidgetKit only shows what the app hands
 // it, so each refresh fills a timeline with the coming days: one entry per local
-// midnight, each with that day's photo and question.
+// midnight, each with that day's photo and question (days before the calendar's
+// first day show the first day's, as the app does).
 import { Asset } from 'expo-asset';
 import { Directory, File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { widgetsDirectory, type WidgetTimelineEntry } from 'expo-widgets';
 import type { ImageRequireSource } from 'react-native';
-import { addDays, fromKey, toKey } from './dates';
+import { addDays, FIRST_DAY, fromKey, toKey } from './dates';
 import PhotoWidget, { type PhotoWidgetProps } from './iosWidgetLayout.ios';
 import { photoFor } from './photo';
 import { questionFor } from './questions';
@@ -19,7 +20,8 @@ const TIMELINE_DAYS = 14;
 const PHOTO_MAX_EDGE = 600;
 const PHOTO_QUALITY = 0.85;
 
-// Whether the timeline shows this date.
+// Whether the timeline shows this date. Before FIRST_DAY it may say yes to a
+// date the timeline doesn't reach yet; that only costs a spare refresh.
 export function iosWidgetShowsDate(dateKey: string, effectiveToday: string): boolean {
   return dateKey >= effectiveToday && dateKey < addDays(effectiveToday, TIMELINE_DAYS);
 }
@@ -51,13 +53,15 @@ async function refresh(): Promise<void> {
   const shared = new Set<string>();
   const entries: WidgetTimelineEntry<PhotoWidgetProps>[] = [];
   for (let i = 0; i < TIMELINE_DAYS; i++) {
-    const dateKey = addDays(today, i);
+    // Keys are 'YYYYMMDD', so string comparison is date order.
+    const entryKey = addDays(today, i);
+    const dateKey = entryKey < FIRST_DAY ? FIRST_DAY : entryKey;
     const photo = photoFor(dateKey);
     const file = photo == null ? null : await sharePhoto(photo, dir);
     if (file != null) shared.add(file.name);
     entries.push({
       // The first entry shows right away, each later one from its local midnight on.
-      date: i === 0 ? now : fromKey(addDays(today, i)),
+      date: i === 0 ? now : fromKey(entryKey),
       props: {
         imageUri: file?.uri ?? '',
         question: questionFor(dateKey) ?? '',
