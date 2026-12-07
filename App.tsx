@@ -1,11 +1,12 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, BackHandler, Keyboard, StyleSheet, View } from 'react-native';
 import { AboutView } from './src/AboutView';
+import { ConceptView } from './src/ConceptView';
 import { DayView } from './src/DayView';
 import { effectiveTodayKey, fromKey } from './src/dates';
 import { ExportView } from './src/ExportView';
-import { MenuPanel, type Page } from './src/Menu';
+import { MenuPanel, preloadMenuIcons, type Page } from './src/Menu';
 import { MonthView, type Month } from './src/MonthView';
 import { ResourcesView } from './src/ResourcesView';
 import { SafeAreaProvider, useInsets } from './src/safeArea';
@@ -18,6 +19,10 @@ function monthOf(dateKey: string): Month {
   const d = fromKey(dateKey);
   return { year: d.getFullYear(), month: d.getMonth() };
 }
+
+// Back from at least this long in the background, the app opens on today's
+// page again; shorter trips (a 傳送門 link, the share sheet) keep the screen.
+const RESET_AFTER_MS = 5 * 60 * 1000;
 
 // Keeps the content clear of the status bar (and the notch on iOS).
 function Screen({ children }: { children: ReactNode }) {
@@ -32,19 +37,34 @@ export default function App() {
   const [month, setMonth] = useState<Month>(() => monthOf(today));
   const [year, setYear] = useState(() => monthOf(today).year);
   const [menuOpen, setMenuOpen] = useState(false);
-  // The pages the year overview, resources, about and export pages were opened
-  // from, plus the year overview when a month is picked there, latest last, for
-  // the back key.
+  // The pages the year overview, resources, about, concept and export pages
+  // were opened from, plus the year overview when a month is picked there,
+  // latest last, for the back key.
   const [history, setHistory] = useState<Page[]>([]);
+  // When the app last went to the background; null while it is in front.
+  const backgroundAt = useRef<number | null>(null);
 
   useEffect(() => {
     void updateAllWidgets();
+    preloadMenuIcons();
   }, []);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        setToday(effectiveTodayKey());
+      if (state === 'background') {
+        backgroundAt.current = Date.now();
+      } else if (state === 'active') {
+        const now = effectiveTodayKey();
+        setToday(now);
+        if (backgroundAt.current != null && Date.now() - backgroundAt.current >= RESET_AFTER_MS) {
+          setView('day');
+          setSelected(now);
+          setMonth(monthOf(now));
+          setYear(monthOf(now).year);
+          setHistory([]);
+          setMenuOpen(false);
+        }
+        backgroundAt.current = null;
         void updateAllWidgets();
       }
     });
@@ -56,10 +76,16 @@ export default function App() {
     setView('month');
   };
 
-  // Year overview, resources, about and export remember where they were opened
-  // from; going to the day or month page starts over.
+  // Year overview, resources, about, concept and export remember where they
+  // were opened from; going to the day or month page starts over.
   const show = (next: Page) => {
-    if (next === 'year' || next === 'resources' || next === 'about' || next === 'export') {
+    if (
+      next === 'year' ||
+      next === 'resources' ||
+      next === 'about' ||
+      next === 'concept' ||
+      next === 'export'
+    ) {
       const i = history.indexOf(next);
       setHistory(i >= 0 ? history.slice(0, i) : [...history, view]);
     } else {
@@ -107,6 +133,7 @@ export default function App() {
         view === 'year' ||
         view === 'resources' ||
         view === 'about' ||
+        view === 'concept' ||
         view === 'export' ||
         history.length > 0
       ) {
@@ -168,6 +195,9 @@ export default function App() {
       break;
     case 'about':
       page = <AboutView onOpenMenu={openMenu} />;
+      break;
+    case 'concept':
+      page = <ConceptView onOpenMenu={openMenu} />;
       break;
     case 'export':
       page = <ExportView today={today} onOpenMenu={openMenu} />;

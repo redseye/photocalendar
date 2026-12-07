@@ -1,11 +1,21 @@
-// About us: the client's text from assets/info.txt, word for word, plus the
-// alliance's name above the site address as in 電子日曆相關文字內容.docx. The
-// address opens in the system browser like the A 次元傳送門 links.
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+// About us: the alliance's logo (assets/Brandlogo.png) and the client's text
+// from their 2026-12-07 change requests, word for word, then the site address,
+// which opens in the system browser like the A 次元傳送門 links. The creative
+// concept that used to follow it has its own page (ConceptView.tsx).
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
 import { useInsets } from './safeArea';
 import { fontSize, palette, radius, serif, shadow, space } from './theme';
 import { showToast } from './toast';
+
+const PARAGRAPHS = [
+  '荷光性諮商性健康聯盟，以呂嘉惠創立的能力建構取向 S.E.X.A.I. System™ 為核心，從全人性健康出發，建構一套涵蓋生命哲學、能力教育、諮商專業與文明發展的原創系統。',
+  '我們相信，生命具有持續生成與次元轉化的可能。透過五大能力的鍛鍊、人格脊椎的建構與多脊椎的生成，開展獨特的生命樣態，創造屬於自己的存在方式。',
+  '我們以理論研發、專業實踐與跨域創作，將生命哲學轉化為可感知、可體驗、可鍛鍊的日常實踐，讓教育、諮商、藝術與科技成為能力生成的多元媒材。',
+  '在 AI 時代，我們以人類與 AI 共生的能力建構為新文明命題，開展智能交織、意識轉化與文明共創的可能。',
+  '《Ａ次元日曆》正是這份生命哲學與文明願景的日常實踐。',
+  '讓能力成為日常，讓語氣成為文明，讓創造成為生命的存在方式。',
+];
 
 function openSite() {
   // Rejects when no app on the device can open the address.
@@ -25,29 +35,25 @@ export function AboutView({ onOpenMenu }: { onOpenMenu: () => void }) {
 
       <ScrollView contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.card}>
-          <Text style={styles.heading}>關於我們</Text>
-          <Text style={styles.body}>
-            {'沒有問題要解決，只有能力要建構。\n荷光性諮商性健康聯盟致力於推動全人性健康，以能力建構取向（S.E.X.A.I. System™）為核心。我們從身體、性與親密關係出發，陪伴人們理解自己的感受與需要，發展不同生命階段所需的能力。'}
-          </Text>
-          <View>
-            <Text style={styles.body}>荷光性諮商性健康聯盟</Text>
-            <Pressable
-              onPress={openSite}
-              hitSlop={8}
-              accessibilityRole="link"
-              style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-            >
-              <Text style={styles.linkText}>www.beonesexhealth.com</Text>
-            </Pressable>
-          </View>
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.heading}>開發理念</Text>
-          <Text style={styles.body}>{'讓能力建構走進日常生活--\n每天一個好奇，玩出一百種可能。'}</Text>
-          <Text style={styles.body}>
-            {'在 AI 讓答案更容易取得的時代，我們想用《Ａ次元日曆》為好奇留一點時間。每天一句金句、一個提問，邀你依自己的步調，寫下想法、試試新的做法，讓能力建構走進日常。'}
-          </Text>
+          <Image
+            source={require('../assets/Brandlogo.png')}
+            style={styles.logo}
+            resizeMode="contain"
+            accessibilityLabel="荷光性諮商性健康聯盟"
+          />
+          {PARAGRAPHS.map((text) => (
+            <Text key={text} style={styles.body}>
+              {text}
+            </Text>
+          ))}
+          <Pressable
+            onPress={openSite}
+            hitSlop={8}
+            accessibilityRole="link"
+            style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+          >
+            <Text style={styles.linkText}>www.beonesexhealth.com</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </View>
@@ -88,10 +94,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: palette.surface,
   },
-  heading: {
-    fontFamily: serif,
-    fontSize: fontSize.heading,
-    color: palette.heading,
+  // The file's 650x586, scaled down.
+  logo: {
+    alignSelf: 'center',
+    width: 180,
+    height: 162,
+    marginBottom: space.sm,
   },
   body: {
     fontSize: fontSize.body,

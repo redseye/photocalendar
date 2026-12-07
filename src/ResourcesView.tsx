@@ -1,9 +1,11 @@
 // A 次元傳送門, the related resources (WBS 8): one card per link in resources.ts,
 // opened in the system browser.
+import * as Clipboard from 'expo-clipboard';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
 import { RESOURCES, type Resource } from './resources';
 import { useInsets } from './safeArea';
+import { TextButton } from './TextButton';
 import { fontSize, palette, radius, serif, shadow, space } from './theme';
 import { showToast } from './toast';
 
@@ -14,6 +16,13 @@ function openResource({ url }: Resource) {
   }
   // Rejects when no app on the device can open the address.
   Linking.openURL(url).catch(() => showToast('無法開啟連結', 'long'));
+}
+
+function copyPassword({ password = '' }: Resource) {
+  Clipboard.setStringAsync(password).then(
+    () => showToast('已複製密碼', 'short'),
+    () => showToast('複製失敗', 'long')
+  );
 }
 
 export function ResourcesView({ onOpenMenu }: { onOpenMenu: () => void }) {
@@ -41,10 +50,16 @@ export function ResourcesView({ onOpenMenu }: { onOpenMenu: () => void }) {
               <Text style={styles.cardTitle}>{resource.title}</Text>
               <Text style={styles.description}>{resource.description}</Text>
               {resource.note != null && (
-                // Selectable, so the password can be copied with a long press.
-                <Text selectable style={styles.note}>
-                  {resource.note}
-                </Text>
+                <View style={styles.noteRow}>
+                  {/* Selectable, so the password can also be copied with a long press. */}
+                  <Text selectable style={styles.note}>
+                    {resource.note}
+                  </Text>
+                  {resource.password != null && (
+                    // Its own touch target: tapping it copies, it doesn't open the link.
+                    <TextButton small label="複製" onPress={() => copyPassword(resource)} />
+                  )}
+                </View>
               )}
             </View>
             <Text style={styles.chevron}>›</Text>
@@ -116,8 +131,14 @@ const styles = StyleSheet.create({
     fontSize: fontSize.caption,
     color: palette.muted,
   },
-  note: {
+  noteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
     marginTop: space.xs,
+  },
+  note: {
+    flexShrink: 1,
     fontSize: fontSize.caption,
     color: palette.text,
   },

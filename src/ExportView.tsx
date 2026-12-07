@@ -1,14 +1,16 @@
-// Notes export: the notes of a chosen range of days as a CSV file, handed to
-// the system share sheet (Google Drive, LINE, mail, ...). Answers to the daily
-// questions are not included.
+// Notes export: the 玩好奇 answers and PTP隨手記 notes of a chosen range of
+// days as a CSV file, handed to the system share sheet (Google Drive, LINE,
+// mail, ...). One row per day with an answer or a note, next to the day's
+// question.
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FIRST_DAY, fromKey, LAST_DAY, toKey, WEEKDAYS } from './dates';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
-import { notesInRange } from './storage';
+import { questionFor } from './questions';
+import { answersInRange, notesInRange } from './storage';
 import { TextButton } from './TextButton';
 import { fontSize, palette, radius, serif, shadow, space } from './theme';
 import { showToast } from './toast';
@@ -18,21 +20,53 @@ function formatKey(key: string, separator: string): string {
   return [key.slice(0, 4), key.slice(4, 6), key.slice(6, 8)].join(separator);
 }
 
-// RFC 4180: every field quoted, embedded quotes doubled. Line breaks inside a
-// note stay inside its field.
+// RFC 4180: every field quoted, embedded quotes doubled. Line breaks inside an
+// answer or a note stay inside its field. Excel reads a field that starts with
+// = + - @ as a formula even when quoted (a note "- walk" shows #NAME?), so such a
+// field gets a leading space, which Excel shows as plain text (a leading ' would
+// stay visible).
 function csvField(value: string): string {
-  return `"${value.replace(/"/g, '""')}"`;
+  const text = /^[=+\-@\t\r]/.test(value) ? ' ' + value : value;
+  return `"${text.replace(/"/g, '""')}"`;
 }
 
-// One row per note, after a header row. Starts with a UTF-8 byte order mark so
-// Excel reads the Chinese text correctly; lines end with CRLF.
-export function notesToCsv(notes: { dateKey: string; text: string }[]): string {
+interface DayEntry {
+  dateKey: string;
+  answer: string;
+  note: string;
+}
+
+// One entry per day that has an answer, a note or both, oldest first.
+function mergeByDay(
+  answers: { dateKey: string; text: string }[],
+  notes: { dateKey: string; text: string }[]
+): DayEntry[] {
+  const days = new Map<string, DayEntry>();
+  const day = (dateKey: string) => {
+    let entry = days.get(dateKey);
+    if (entry == null) {
+      entry = { dateKey, answer: '', note: '' };
+      days.set(dateKey, entry);
+    }
+    return entry;
+  };
+  for (const { dateKey, text } of answers) day(dateKey).answer = text;
+  for (const { dateKey, text } of notes) day(dateKey).note = text;
+  return [...days.values()].sort((a, b) => (a.dateKey < b.dateKey ? -1 : 1));
+}
+
+// One row per day, after a header row, with the day's question (blank on a
+// day without one). Starts with a UTF-8 byte order mark so Excel reads the
+// Chinese text correctly; lines end with CRLF.
+export function daysToCsv(days: DayEntry[]): string {
   const rows = [
-    ['日期', '星期', '筆記'],
-    ...notes.map(({ dateKey, text }) => [
+    ['日期', '星期', '玩好奇提問', '玩好奇回答', 'PTP隨手記'],
+    ...days.map(({ dateKey, answer, note }) => [
       formatKey(dateKey, '-'),
       WEEKDAYS[fromKey(dateKey).getDay()],
-      text,
+      questionFor(dateKey) ?? '',
+      answer,
+      note,
     ]),
   ];
   return '\uFEFF' + rows.map((row) => row.map(csvField).join(',') + '\r\n').join('');
@@ -96,17 +130,30 @@ export function ExportView({ today, onOpenMenu }: Props) {
   // Android refuses a second share while the first is still open.
   const [busy, setBusy] = useState(false);
 
+  // The app returns to 今日 after 5 minutes away (App.tsx), which unmounts this
+  // page; an Android date dialog left open would outlive it and do nothing.
+  useEffect(
+    () => () => {
+      if (Platform.OS === 'android') DateTimePickerAndroid.dismiss('date').catch(() => {});
+    },
+    []
+  );
+
   const exportNotes = async () => {
     setBusy(true);
     try {
-      const notes = await notesInRange(start, end);
-      if (notes.length === 0) {
-        showToast('這段期間沒有筆記', 'short');
+      const [answers, notes] = await Promise.all([
+        answersInRange(start, end),
+        notesInRange(start, end),
+      ]);
+      const days = mergeByDay(answers, notes);
+      if (days.length === 0) {
+        showToast('這段期間沒有回答或隨手記', 'short');
         return;
       }
       const file = new File(Paths.cache, `notes_${start}-${end}.csv`);
       file.create({ overwrite: true });
-      await file.write(notesToCsv(notes));
+      await file.write(daysToCsv(days));
       await Sharing.shareAsync(file.uri, {
         mimeType: 'text/csv',
         UTI: 'public.comma-separated-values-text',
@@ -146,7 +193,7 @@ export function ExportView({ today, onOpenMenu }: Props) {
           onChange={setEnd}
         />
         <Text style={styles.hint}>
-          把這段期間每天的筆記存成 CSV 檔分享出去，可用 Excel 或 Google 試算表開啟。
+          把這段期間每天的玩好奇提問、回答與 PTP隨手記存成 CSV 檔分享出去，可用 Excel 或 Google 試算表開啟。
         </Text>
         <TextButton
           label="匯出 CSV"

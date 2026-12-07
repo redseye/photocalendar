@@ -72,10 +72,18 @@ export function MonthView({ month, today, onChangeMonth, onSelectDate, onOpenMen
         <View style={styles.menuSpace} />
       </View>
 
-      {/* Square day cells, thin lines between them, then the month's intro if it
-          has one; scrolls if they don't fit. Keyed by month so a new month opens
-          at the top instead of keeping the last month's scroll position. */}
+      {/* The month's intro if it has one, then square day cells with thin lines
+          between them; scrolls if they don't fit. Keyed by month so a new month
+          opens at the top instead of keeping the last month's scroll position. */}
       <ScrollView key={`${year}-${m}`}>
+        {intro && (
+          <View style={styles.intro}>
+            <Text style={styles.introTheme}>{intro.theme}</Text>
+            <Text style={styles.introTitle}>{intro.title}</Text>
+            <Text style={styles.introBody}>{intro.body}</Text>
+          </View>
+        )}
+
         <View style={styles.card}>
           <View style={styles.cardClip}>
             <View style={styles.row}>
@@ -106,14 +114,6 @@ export function MonthView({ month, today, onChangeMonth, onSelectDate, onOpenMen
             ))}
           </View>
         </View>
-
-        {intro && (
-          <View style={styles.intro}>
-            <Text style={styles.introTheme}>{intro.theme}</Text>
-            <Text style={styles.introTitle}>{intro.title}</Text>
-            <Text style={styles.introBody}>{intro.body}</Text>
-          </View>
-        )}
       </ScrollView>
     </View>
   );

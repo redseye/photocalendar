@@ -12,6 +12,7 @@ export const palette = {
   accent: '#4D6890', // muted blue: today, the current item
   accentSoft: '#DFE5EE',
   warm: '#CF8A4E', // muted orange: note markers
+  violet: '#AF74C2', // muted purple: the PTP隨手記 card's marker
   success: '#5A7D48',
   danger: '#B3261E',
 } as const;

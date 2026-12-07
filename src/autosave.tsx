@@ -1,9 +1,8 @@
 // Text bound to one date that saves itself: the daily note (WBS 3.5-3.7) and
 // the answer to the daily question (5.4) both use this.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Keyboard, StyleSheet, Text, View } from 'react-native';
+import { AppState, StyleSheet, Text, View } from 'react-native';
 import { formatTime } from './dates';
-import { TextButton } from './TextButton';
 import { fontSize, palette, space } from './theme';
 import { showToast } from './toast';
 
@@ -23,7 +22,7 @@ export interface AutosaveStore {
 }
 
 // Saves 600ms after typing stops, on blur, when the app leaves the foreground
-// and when the date changes; saveNow is the 儲存 button. `store` must be a
+// and when the date changes; there is no save button. `store` must be a
 // constant defined outside the component, so the save logic keeps one identity.
 export function useAutosave(dateKey: string, store: AutosaveStore) {
   // The text is tagged with its date: until the new day's text has loaded,
@@ -39,34 +38,33 @@ export function useAutosave(dateKey: string, store: AutosaveStore) {
   const shownDate = useRef<string | null>(null);
   const saveSeq = useRef(0);
 
-  // Resolves true once the edit is written, false if there was nothing to save or it failed.
-  const flush = useCallback((): Promise<boolean> => {
+  // Writes the unsaved edit, if any.
+  const flush = useCallback(() => {
     if (timer.current != null) {
       clearTimeout(timer.current);
       timer.current = null;
     }
     const edit = pending.current;
-    if (edit == null) return Promise.resolve(false);
+    if (edit == null) return;
     pending.current = null;
     const seq = ++saveSeq.current;
     const isLatestShown = () =>
       edit.dateKey === shownDate.current && seq === saveSeq.current && pending.current == null;
     if (isLatestShown()) setStatus({ kind: 'saving' });
-    return store.save(edit.dateKey, edit.text).then(
+    void store.save(edit.dateKey, edit.text).then(
       () => {
         if (isLatestShown()) setStatus({ kind: 'saved', at: formatTime(new Date()) });
         store.afterSave?.(edit.dateKey);
-        return true;
       },
       () => {
         if (edit.dateKey !== shownDate.current) {
           showToast(store.failMessage, 'long');
         } else if (isLatestShown()) {
-          // Keep the text as unsaved so the 儲存 button (or the next auto-save) retries it.
+          // Keep the text as unsaved so the next edit, blur or trip out of the
+          // app saves it again.
           pending.current = edit;
           setStatus({ kind: 'error' });
         }
-        return false;
       }
     );
   }, [store]);
@@ -102,33 +100,15 @@ export function useAutosave(dateKey: string, store: AutosaveStore) {
     timer.current = setTimeout(flush, SAVE_DELAY_MS);
   };
 
-  const saveNow = () => {
-    // Flush before dismissing, so the blur that follows finds nothing left to save.
-    const saved = flush();
-    Keyboard.dismiss();
-    void saved.then((ok) => {
-      if (ok) showToast('已儲存', 'short');
-    });
-  };
-  const hasUnsaved = status.kind === 'editing' || status.kind === 'error';
-
-  return { text, loaded, status, hasUnsaved, onChangeText, flush, saveNow };
+  return { text, loaded, status, onChangeText, flush };
 }
 
-interface HeaderProps {
-  label: string;
-  status: SaveStatus;
-  onSave: () => void;
-  canSave: boolean;
-}
-
-// The line above a text box: its label, the save status and the 儲存 button.
-export function AutosaveHeader({ label, status, onSave, canSave }: HeaderProps) {
+// The line above a text box: its label and the save status.
+export function AutosaveHeader({ label, status }: { label: string; status: SaveStatus }) {
   return (
     <View style={styles.header}>
       <Text style={styles.label}>{label}</Text>
       <SaveStatusText status={status} />
-      <TextButton small label="儲存" onPress={onSave} disabled={!canSave} />
     </View>
   );
 }
@@ -136,7 +116,7 @@ export function AutosaveHeader({ label, status, onSave, canSave }: HeaderProps) 
 function SaveStatusText({ status }: { status: SaveStatus }) {
   switch (status.kind) {
     case 'idle':
-      return <View style={styles.flex} />;
+      return null;
     case 'editing':
       return <Text style={styles.status}>編輯中…</Text>;
     case 'saving':
@@ -149,9 +129,6 @@ function SaveStatusText({ status }: { status: SaveStatus }) {
 }
 
 const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -14,7 +14,7 @@ import { updateAllWidgets } from './widget';
 const NOTE: AutosaveStore = {
   load: loadNote,
   save: saveNote,
-  failMessage: '筆記儲存失敗',
+  failMessage: '隨手記儲存失敗',
   afterSave: (dateKey) => {
     const today = effectiveTodayKey();
     // Widgets only show today's note, so other days don't need a redraw;
@@ -116,12 +116,7 @@ export function DayView({ dateKey, today, onChangeDate, onOpenMonth, onOpenMenu 
             {question != null ? (
               <>
                 <Text style={styles.question}>{question}</Text>
-                <AutosaveHeader
-                  label="回答（自動儲存）"
-                  status={answer.status}
-                  onSave={answer.saveNow}
-                  canSave={answer.hasUnsaved}
-                />
+                <AutosaveHeader label="回答（自動儲存）" status={answer.status} />
                 <TextInput
                   style={[styles.input, styles.answerInput]}
                   multiline
@@ -140,12 +135,11 @@ export function DayView({ dateKey, today, onChangeDate, onOpenMonth, onOpenMenu 
           </View>
 
           <View style={styles.card}>
-            <AutosaveHeader
-              label="筆記（自動儲存）"
-              status={note.status}
-              onSave={note.saveNow}
-              canSave={note.hasUnsaved}
-            />
+            <View style={[styles.cardTitleRow, styles.noteTitleRow]}>
+              <View style={[styles.cardMark, styles.noteMark]} />
+              <Text style={styles.cardTitle}>PTP隨手記</Text>
+            </View>
+            <AutosaveHeader label="隨手記（自動儲存）" status={note.status} />
             <TextInput
               style={[styles.input, styles.noteInput]}
               multiline
@@ -153,7 +147,7 @@ export function DayView({ dateKey, today, onChangeDate, onOpenMonth, onOpenMenu 
               editable={note.loaded}
               onChangeText={note.onChangeText}
               onBlur={note.flush}
-              placeholder="寫下這一天的心情…"
+              placeholder="記下這一天的PTP吧…"
               placeholderTextColor={palette.muted}
               textAlignVertical="top"
             />
@@ -259,11 +253,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.sm,
   },
+  // Space between the note card's title row and its label line.
+  noteTitleRow: {
+    marginBottom: space.md,
+  },
   cardMark: {
     width: 10,
     height: 10,
     borderRadius: 5,
     backgroundColor: palette.warm,
+  },
+  noteMark: {
+    backgroundColor: palette.violet,
   },
   cardTitle: {
     fontSize: fontSize.label,

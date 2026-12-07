@@ -1,5 +1,6 @@
 // Year overview (WBS 7): the 12 month images joined edge to edge into one
-// picture; tapping a month opens its calendar.
+// picture, with the client's lines above and below; tapping a month opens its
+// calendar.
 import {
   Image,
   type ImageRequireSource,
@@ -62,6 +63,10 @@ export function YearView({ year, today, onChangeYear, onSelectMonth, onOpenMenu 
       </View>
 
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 16 }]}>
+        <View style={styles.lead}>
+          <Text style={styles.leadTitle}>新文明年度地圖</Text>
+          <Text style={styles.leadText}>十二個命題，365 天的探索</Text>
+        </View>
         <View style={[styles.mosaic, { width: tile * COLUMNS }]}>
           {MONTH_IMAGES.map((image, m) => (
             <MonthTile
@@ -73,6 +78,10 @@ export function YearView({ year, today, onChangeYear, onSelectMonth, onOpenMenu 
               onPress={() => onSelectMonth({ year, month: m })}
             />
           ))}
+        </View>
+        <View style={[styles.lead, styles.closing]}>
+          <Text style={styles.closingTitle}>這一年，你想生成怎樣的自己？</Text>
+          <Text style={styles.leadText}>讓好奇取代慣性，讓創造成為日常。</Text>
         </View>
       </ScrollView>
     </View>
@@ -133,6 +142,31 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: PADDING,
     paddingTop: space.xs,
+  },
+  lead: {
+    alignItems: 'center',
+    gap: space.xs,
+    marginBottom: space.md,
+  },
+  closing: {
+    marginTop: space.lg,
+    marginBottom: 0,
+  },
+  leadTitle: {
+    fontFamily: serif,
+    fontSize: fontSize.heading,
+    color: palette.heading,
+  },
+  closingTitle: {
+    fontFamily: serif,
+    fontSize: fontSize.body,
+    color: palette.heading,
+    textAlign: 'center',
+  },
+  leadText: {
+    fontSize: fontSize.caption,
+    color: palette.muted,
+    textAlign: 'center',
   },
   mosaic: {
     alignSelf: 'center',
