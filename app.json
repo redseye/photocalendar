@@ -21,7 +21,7 @@
       "package": "com.beonesexhealth.adimensioncalendar",
       "versionCode": 6,
       "adaptiveIcon": {
-        "backgroundColor": "#7D6BC1",
+        "backgroundColor": "#060735",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
