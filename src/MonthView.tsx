@@ -105,6 +105,8 @@ export function MonthView({ month, today, onChangeMonth, onSelectDate, onOpenMen
                       dateKey={key}
                       isToday={key === today}
                       hasNote={noted.has(key)}
+                      // December 2026 starts the calendar on the 17th; the days before are dimmed and can't be opened.
+                      outside={key < FIRST_DAY || key > LAST_DAY}
                       divider={d > 0}
                       onPress={() => onSelectDate(key)}
                     />
@@ -123,17 +125,25 @@ interface DayCellProps {
   dateKey: string;
   isToday: boolean;
   hasNote: boolean;
+  outside: boolean;
   divider: boolean;
   onPress: () => void;
 }
 
-function DayCell({ dateKey, isToday, hasNote, divider, onPress }: DayCellProps) {
+function DayCell({ dateKey, isToday, hasNote, outside, divider, onPress }: DayCellProps) {
   return (
-    <Pressable style={[styles.cell, styles.dayCell, divider && styles.cellDivider]} onPress={onPress}>
+    <Pressable
+      style={[styles.cell, styles.dayCell, divider && styles.cellDivider]}
+      onPress={onPress}
+      disabled={outside}
+    >
       <View style={[styles.dayBadge, isToday && styles.todayBadge]}>
-        <Text style={[styles.dayNumber, isToday && styles.todayNumber]}>{Number(dateKey.slice(6, 8))}</Text>
+        <Text style={[styles.dayNumber, isToday && styles.todayNumber, outside && styles.outsideNumber]}>
+          {Number(dateKey.slice(6, 8))}
+        </Text>
       </View>
-      {hasNote && <View style={styles.noteMarker} />}
+      {/* A note left on a day before the calendar by an older build can't be opened, so it isn't marked. */}
+      {hasNote && !outside && <View style={styles.noteMarker} />}
     </Pressable>
   );
 }
@@ -223,6 +233,10 @@ const styles = StyleSheet.create({
   todayNumber: {
     fontWeight: 'bold',
     color: palette.surface,
+  },
+  outsideNumber: {
+    color: palette.muted,
+    opacity: 0.5,
   },
   noteMarker: {
     position: 'absolute',

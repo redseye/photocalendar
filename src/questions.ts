@@ -2,12 +2,29 @@
 // time like the rest of the app (dates.ts) and the photos in dayphoto/.
 // A date without an entry shows 「這天沒有提問」 and no answer box.
 //
-// The entries are the client's 2027 questions, taken from the 提問 column of
-// docs/2027_Canva日曆資料表 (1).xlsx (one sheet per month); the calendar
-// covers only 2027 (FIRST_DAY to LAST_DAY in dates.ts), so there is nothing else.
+// The entries are the client's questions for the calendar's days (FIRST_DAY to
+// LAST_DAY in dates.ts): the 15-day countdown from 2026-12-17, taken from the
+// 今日提問 column of assets/倒數15天_每日提問.xlsx (the 2026-12-30 question's
+// blank line is left out, as no other question breaks lines), then 2027, from
+// the 提問 column of docs/2027_Canva日曆資料表 (1).xlsx (one sheet per month).
 // After changing any text here run `npm run gen-font` (see theme.ts).
 
 export const questions: Record<string, string> = {
+  '20261217': '如果年初的你，在街上遇見現在的你，會認出你嗎？又會對你的哪一個改變感到驚喜？',
+  '20261218': '你的身體、愛情、工作、夢想，各自走到了幾點鐘？有沒有哪一座時鐘，正在偷偷過著自己的時區？',
+  '20261219': '如果2026年是一間生命健身房，你在不知不覺中，練出了哪一塊從前沒有的「心理肌肉」？',
+  '20261220': '如果你的身體有自己的社群帳號，今天它會發出什麼貼文？又會加上什麼 Hashtag？',
+  '20261221': '如果邀請今年最常出現的三種情緒一起吃飯，你會邀請誰？它們坐在一起，又會聊些什麼？',
+  '20261222': '如果今天有三個小時，完全不用向任何人交代，也不必完成任何事情，你會怎麼和自己約會？',
+  '20261223': '如果你的內在世界是一棟房子，哪些地方歡迎參觀？哪些需要預約？哪一扇門，只有你自己擁有鑰匙？',
+  '20261224': '如果你和一個珍愛的人可以共同創造一個專屬節日，不必遵循任何傳統，你們會怎麼命名？又會怎麼慶祝？',
+  '20261225': '如果今年的你是一棵樹，你的根往哪裡長？枝葉往哪裡伸展？有沒有哪一根枝枒，長到了連自己都意外的地方？',
+  '20261226': '如果人生也有年度版本更新，你的2026版解鎖了什麼新功能？哪一項功能連你自己都想按個讚？',
+  '20261227': '如果2027年可以免費試用三種從未體驗過的人生，每種七天，你會選擇哪三種？',
+  '20261228': '如果要頒發一座「讓我的世界變大了」年度大獎，你會頒給誰？一個人、一本書、一隻動物，還是某個意想不到的存在？',
+  '20261229': '如果可以從2027年的生活選單裡，刪除一個「我應該」，再新增一個「我想要」，你會怎麼修改？',
+  '20261230': '如果2027年底的你，偷偷寄了一張明信片給現在的你，上面寫著：「你一定想不到，我們竟然……」你希望接下來是哪一句話？',
+  '20261231': '如果2027年是你親自執導的一部電影，你會為它取什麼片名？第一幕的你，正在做什麼？',
   '20270101': '2027年，大腦決定成立一家「人生玩法研發公司」。你會推出什麼讓全世界驚呼的第一項產品？',
   '20270102': '每天都在做的那件小事，換個順序、換個工具，或換個心情，會冒出什麼新玩法？',
   '20270103': '假設你的房間突然多出一扇通往A次元的門，門後的世界會有哪些令人意想不到的生活方式？',

@@ -19,10 +19,14 @@ export function fromKey(key: string): Date {
   );
 }
 
-// The calendar's first and last days: the client's product is the 2027
-// calendar only, so nothing outside them is shown or reachable.
-export const FIRST_DAY = '20270101';
+// The calendar's first and last days: the client's 2027 calendar, after a
+// 15-day countdown from 2026-12-17. Nothing outside them is shown or reachable.
+export const FIRST_DAY = '20261217';
 export const LAST_DAY = '20271231';
+
+// The year overview shows 2027 only: the countdown days of 2026 are in the
+// month and day views.
+export const OVERVIEW_YEAR = 2027;
 
 export function realTodayKey(): string {
   return toKey(new Date());
@@ -36,8 +40,8 @@ export function clampToCalendar(key: string): string {
 }
 
 // The date the app treats as today: the real one, kept inside the calendar, so
-// before 2027 the app (and its widgets) behaves as if it were 2027-01-01 and
-// after 2027 as if it were 2027-12-31.
+// before the countdown the app (and its widgets) behaves as if it were
+// 2026-12-17 and after 2027 as if it were 2027-12-31.
 export function effectiveTodayKey(): string {
   return clampToCalendar(realTodayKey());
 }

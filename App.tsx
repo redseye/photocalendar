@@ -4,7 +4,7 @@ import { AppState, BackHandler, Keyboard, StyleSheet, View } from 'react-native'
 import { AboutView } from './src/AboutView';
 import { ConceptView } from './src/ConceptView';
 import { DayView } from './src/DayView';
-import { effectiveTodayKey, fromKey } from './src/dates';
+import { effectiveTodayKey, fromKey, OVERVIEW_YEAR } from './src/dates';
 import { ExportView } from './src/ExportView';
 import { MenuPanel, preloadMenuIcons, type Page } from './src/Menu';
 import { MonthView, type Month } from './src/MonthView';
@@ -178,8 +178,7 @@ export default function App() {
     case 'year':
       page = (
         <YearView
-          year={year}
-          today={today}
+          year={Math.max(year, OVERVIEW_YEAR)}
           onChangeYear={setYear}
           onSelectMonth={(m) => {
             setMonth(m);

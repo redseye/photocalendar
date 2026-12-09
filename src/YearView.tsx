@@ -11,7 +11,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { FIRST_DAY, fromKey, LAST_DAY } from './dates';
+import { fromKey, LAST_DAY, OVERVIEW_YEAR } from './dates';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
 import { MONTH_IMAGES } from './monthImages';
 import type { Month } from './MonthView';
@@ -24,29 +24,26 @@ const PADDING = space.lg;
 
 interface Props {
   year: number;
-  today: string;
   onChangeYear: (year: number) => void;
   onSelectMonth: (month: Month) => void;
   onOpenMenu: () => void;
 }
 
-export function YearView({ year, today, onChangeYear, onSelectMonth, onOpenMenu }: Props) {
+export function YearView({ year, onChangeYear, onSelectMonth, onOpenMenu }: Props) {
   const insets = useInsets();
   const { width } = useWindowDimensions();
   // 3 columns x 4 rows of square tiles with no gaps.
   const tile = Math.floor((width - PADDING * 2) / COLUMNS);
-  const now = fromKey(today);
-  const currentMonth = now.getFullYear() === year ? now.getMonth() : -1;
 
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
         <MenuButton onPress={onOpenMenu} />
-        {/* Stops at the year of the calendar's first day. */}
+        {/* Stops at 2027: the countdown days of 2026 have no overview. */}
         <TextButton
           label="‹"
           onPress={() => onChangeYear(year - 1)}
-          disabled={year <= fromKey(FIRST_DAY).getFullYear()}
+          disabled={year <= OVERVIEW_YEAR}
         />
         <View style={styles.titleBox}>
           <Text style={styles.title}>{year}</Text>
@@ -74,7 +71,6 @@ export function YearView({ year, today, onChangeYear, onSelectMonth, onOpenMenu 
               month={m}
               image={image}
               size={tile}
-              isCurrent={m === currentMonth}
               onPress={() => onSelectMonth({ year, month: m })}
             />
           ))}
@@ -92,21 +88,18 @@ interface TileProps {
   month: number; // 0-11
   image: ImageRequireSource;
   size: number;
-  isCurrent: boolean;
   onPress: () => void;
 }
 
-function MonthTile({ month, image, size, isCurrent, onPress }: TileProps) {
+function MonthTile({ month, image, size, onPress }: TileProps) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${month + 1}月${isCurrent ? '（本月）' : ''}`}
+      accessibilityLabel={`${month + 1}月`}
       style={({ pressed }) => [{ width: size, height: size }, pressed && styles.pressed]}
     >
       <Image source={image} style={styles.image} resizeMode="cover" />
-      {/* Drawn over the image, so the current month doesn't shift the mosaic. */}
-      {isCurrent && <View style={styles.currentFrame} />}
     </Pressable>
   );
 }
@@ -181,10 +174,5 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
-  },
-  currentFrame: {
-    ...StyleSheet.absoluteFill,
-    borderWidth: 3,
-    borderColor: palette.accent,
   },
 });

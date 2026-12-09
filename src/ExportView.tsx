@@ -7,7 +7,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { FIRST_DAY, fromKey, LAST_DAY, toKey, WEEKDAYS } from './dates';
+import { clampToCalendar, FIRST_DAY, fromKey, LAST_DAY, toKey, WEEKDAYS } from './dates';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
 import { questionFor } from './questions';
 import { answersInRange, notesInRange } from './storage';
@@ -124,8 +124,8 @@ interface Props {
 }
 
 export function ExportView({ today, onOpenMenu }: Props) {
-  // From the 1st of this month to today.
-  const [start, setStart] = useState(() => today.slice(0, 6) + '01');
+  // From the 1st of this month (in December 2026, the countdown's first day) to today.
+  const [start, setStart] = useState(() => clampToCalendar(today.slice(0, 6) + '01'));
   const [end, setEnd] = useState(today);
   // Android refuses a second share while the first is still open.
   const [busy, setBusy] = useState(false);

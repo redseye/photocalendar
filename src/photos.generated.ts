@@ -2,6 +2,21 @@
 import type { ImageRequireSource } from 'react-native';
 
 export const photos: Record<string, ImageRequireSource> = {
+  '20261217': require('../dayphoto/20261217.jpg'),
+  '20261218': require('../dayphoto/20261218.jpg'),
+  '20261219': require('../dayphoto/20261219.jpg'),
+  '20261220': require('../dayphoto/20261220.jpg'),
+  '20261221': require('../dayphoto/20261221.jpg'),
+  '20261222': require('../dayphoto/20261222.jpg'),
+  '20261223': require('../dayphoto/20261223.jpg'),
+  '20261224': require('../dayphoto/20261224.jpg'),
+  '20261225': require('../dayphoto/20261225.jpg'),
+  '20261226': require('../dayphoto/20261226.jpg'),
+  '20261227': require('../dayphoto/20261227.jpg'),
+  '20261228': require('../dayphoto/20261228.jpg'),
+  '20261229': require('../dayphoto/20261229.jpg'),
+  '20261230': require('../dayphoto/20261230.jpg'),
+  '20261231': require('../dayphoto/20261231.jpg'),
   '20270101': require('../dayphoto/20270101.jpg'),
   '20270102': require('../dayphoto/20270102.jpg'),
   '20270103': require('../dayphoto/20270103.jpg'),
