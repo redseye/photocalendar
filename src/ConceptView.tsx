@@ -1,6 +1,7 @@
-// 創作理念, the calendar's creative concept: the client's text from their
+// 創作理念, the calendar's creative concept: the app's key art (assets/concept.jpg,
+// the client's 創作理念.png scaled to 1080) and the client's text from their
 // 2026-12-07 change requests, word for word.
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MENU_BUTTON_SIZE, MenuButton } from './Menu';
 import { useInsets } from './safeArea';
 import { fontSize, palette, radius, serif, shadow, space } from './theme';
@@ -26,6 +27,12 @@ export function ConceptView({ onOpenMenu }: { onOpenMenu: () => void }) {
 
       <ScrollView contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.card}>
+          <Image
+            source={require('../assets/concept.jpg')}
+            style={styles.art}
+            resizeMode="cover"
+            accessibilityLabel="Ａ次元日曆 365天玩出新文明"
+          />
           {PARAGRAPHS.map((text) => (
             <Text key={text} style={styles.body}>
               {text}
@@ -70,6 +77,13 @@ const styles = StyleSheet.create({
     padding: space.lg,
     borderRadius: radius.lg,
     backgroundColor: palette.surface,
+  },
+  // Square, as wide as the card.
+  art: {
+    width: '100%',
+    aspectRatio: 1,
+    borderRadius: radius.md,
+    marginBottom: space.sm,
   },
   body: {
     fontSize: fontSize.body,
